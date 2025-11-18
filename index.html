@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Gauntlet: Ultimate Edition</title>
+    <style>
+        /* :::: VARIABLES & RESET :::: */
+        :root {
+            --bg-sidebar: #0f0f13;
+            --bg-main: #f4f6f8;
+            --text-sidebar: #e0e0e0;
+            --card-bg: #ffffff;
+            --accent-gold: #ffd700;
+            
+            /* Infinity Stone Colors */
+            --col-power: #e74c3c;   /* Red */
+            --col-space: #3498db;   /* Blue */
+            --col-reality: #e67e22; /* Orange */
+            --col-mind: #f1c40f;    /* Yellow */
+            --col-time: #2ecc71;    /* Green */
+            --col-soul: #9b59b6;    /* Purple */
+        }
+
+        * { box-sizing: border-box; outline: none; }
+        
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* :::: LEFT SIDEBAR (THE GAUNTLET) :::: */
+        aside {
+            width: 280px;
+            background-color: var(--bg-sidebar);
+            color: var(--text-sidebar);
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            box-shadow: 4px 0 15px rgba(0,0,0,0.3);
+            z-index: 10;
+            overflow-y: auto;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--accent-gold);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 2px solid rgba(255, 215, 0, 0.2);
+            padding-bottom: 15px;
+            cursor: pointer;
+        }
+
+        .stone-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .stone-item {
+            padding: 15px 20px;
+            margin-bottom: 8px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            font-size: 1.05rem;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .stone-item:hover {
+            background-color: rgba(255,255,255,0.1);
+            transform: translateX(5px);
+        }
+
+        .stone-emoji {
+            margin-right: 12px;
+            font-size: 1.2rem;
+        }
+
+        /* Specific Stone Glows on Hover */
+        .stone-item.power:hover { box-shadow: 0 0 15px var(--col-power); border-color: var(--col-power); }
+        .stone-item.space:hover { box-shadow: 0 0 15px var(--col-space); border-color: var(--col-space); }
+        .stone-item.reality:hover { box-shadow: 0 0 15px var(--col-reality); border-color: var(--col-reality); }
+        .stone-item.mind:hover { box-shadow: 0 0 15px var(--col-mind); border-color: var(--col-mind); }
+        .stone-item.time:hover { box-shadow: 0 0 15px var(--col-time); border-color: var(--col-time); }
+        .stone-item.soul:hover { box-shadow: 0 0 15px var(--col-soul); border-color: var(--col-soul); }
+
+        /* :::: RIGHT CONTENT (TOOLS) :::: */
+        main {
+            flex: 1;
+            padding: 30px 40px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .search-wrapper {
+            position: relative;
+            flex: 1;
+            max-width: 500px;
+        }
+
+        .search-wrapper input {
+            width: 100%;
+            padding: 15px 25px;
+            border-radius: 50px;
+            border: none;
+            background: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            font-size: 1rem;
+            transition: box-shadow 0.3s;
+        }
+        .search-wrapper input:focus { box-shadow: 0 4px 20px rgba(0,0,0,0.15); }
+
+        button#add-btn {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(56, 239, 125, 0.4);
+            transition: transform 0.2s;
+        }
+        button#add-btn:hover { transform: translateY(-2px); }
+
+        /* Tool Grid */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            padding-bottom: 50px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.03);
+            transition: all 0.3s ease;
+            border-top: 5px solid #ccc; 
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+
+        .card h3 { margin: 5px 0 10px 0; color: #333; display: flex; align-items: center; gap: 8px; }
+        .card p { color: #666; font-size: 0.95rem; line-height: 1.5; margin-bottom: 20px; flex-grow: 1; }
+        
+        .badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            padding: 5px 12px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+            color: white;
+            letter-spacing: 0.5px;
+        }
+
+        .visit-btn {
+            text-decoration: none;
+            text-align: center;
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background-color: #f0f2f5;
+            color: #333;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        .visit-btn:hover { background-color: #e0e0e0; }
+
+        /* :::: MODAL (POPUP) :::: */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: none; 
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            animation: popIn 0.3s ease;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #555; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+        .btn-cancel { background: #e0e0e0; color: #333; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; }
+        .btn-save { background: #333; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; }
+
+        /* :::: MOBILE RESPONSIVE :::: */
+        @media (max-width: 768px) {
+            body { flex-direction: column; overflow: auto; }
+            aside { width: 100%; padding: 15px; flex-direction: row; overflow-x: auto; align-items: center; height: auto; }
+            .logo { font-size: 1.2rem; margin-bottom: 0; border: none; margin-right: 20px; white-space: nowrap; }
+            .stone-menu { display: flex; gap: 10px; }
+            .stone-item { padding: 8px 15px; margin: 0; white-space: nowrap; font-size: 0.9rem; }
+            main { padding: 20px; }
+            header { flex-direction: column; align-items: stretch; }
+            #add-btn { width: 100%; }
+            .stone-emoji { margin-right: 5px; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside>
+        <div class="logo" onclick="renderTools('all')">AI GAUNTLET 🛡️</div>
+        <ul class="stone-menu">
+            <li class="stone-item power" onclick="filterByCategory('power')">
+                <span class="stone-emoji">💪</span> Power
+            </li>
+            <li class="stone-item space" onclick="filterByCategory('space')">
+                <span class="stone-emoji">🌌</span> Space
+            </li>
+            <li class="stone-item reality" onclick="filterByCategory('reality')">
+                <span class="stone-emoji">🔮</span> Reality
+            </li>
+            <li class="stone-item mind" onclick="filterByCategory('mind')">
+                <span class="stone-emoji">🧠</span> Mind
+            </li>
+            <li class="stone-item time" onclick="filterByCategory('time')">
+                <span class="stone-emoji">⏳</span> Time
+            </li>
+            <li class="stone-item soul" onclick="filterByCategory('soul')">
+                <span class="stone-emoji">✨</span> Soul
+            </li>
+        </ul>
+    </aside>
+
+    <main>
+        <header>
+            <div class="search-wrapper">
+                <input type="text" id="search-input" placeholder="Search tools (e.g. 'Sora', 'Code')...">
+            </div>
+            <button id="add-btn" onclick="openModal()">+ Add AI Tool</button>
+        </header>
+
+        <div id="tools-grid" class="grid-container">
+            </div>
+    </main>
+
+    <div class="modal-overlay" id="add-modal">
+        <div class="modal">
+            <h2>Add to the Gauntlet</h2>
+            <form id="add-tool-form">
+                <div class="form-group">
+                    <label>Tool Name</label>
+                    <input type="text" id="tool-name" required placeholder="e.g. Jasper AI">
+                </div>
+                <div class="form-group">
+                    <label>Infinity Class</label>
+                    <select id="tool-category">
+                        <option value="power">💪 Power (Foundation)</option>
+                        <option value="space">🌌 Space (Storage/Data)</option>
+                        <option value="reality">🔮 Reality (Image/Video)</option>
+                        <option value="mind">🧠 Mind (Logic/Search)</option>
+                        <option value="time">⏳ Time (Automation)</option>
+                        <option value="soul">✨ Soul (Personal/Social)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="tool-desc" rows="3" required placeholder="What does it do?"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Website Link</label>
+                    <input type="url" id="tool-link" required placeholder="https://...">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn-save">Snap & Add</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 1. EXPANDED Database of Tools
+        let aiTools = [
+            /* --- POWER (Red) --- */
+            { name: "Gemini Advanced", category: "power", desc: "Google's most capable AI model for complex tasks, coding, and reasoning.", link: "https://gemini.google.com" },
+            { name: "ChatGPT-4o", category: "power", desc: "OpenAI's flagship model integrating text, voice, and vision seamlessly.", link: "https://chat.openai.com" },
+            { name: "Claude 3.5 Sonnet", category: "power", desc: "Anthropic's model, highly rated for coding and nuanced writing.", link: "https://claude.ai" },
+            { name: "Mistral AI", category: "power", desc: "Europe's leading open-weight models, highly efficient and powerful.", link: "https://mistral.ai" },
+            { name: "Llama 3 (Meta)", category: "power", desc: "Meta's open-source foundation model, capable of running locally.", link: "https://llama.meta.com" },
+
+            /* --- REALITY (Orange) --- */
+            { name: "Midjourney", category: "reality", desc: "The industry leader for high-fidelity, artistic image generation.", link: "https://www.midjourney.com" },
+            { name: "Sora", category: "reality", desc: "Creates realistic and imaginative video scenes from text instructions.", link: "https://openai.com/sora" },
+            { name: "Runway Gen-3", category: "reality", desc: "Advanced video editing and generation tools for cinema creators.", link: "https://runwayml.com" },
+            { name: "Stable Diffusion", category: "reality", desc: "Open-source image generation you can run on your own hardware.", link: "https://stability.ai" },
+            { name: "Leonardo.ai", category: "reality", desc: "Generates game assets, textures, and concept art rapidly.", link: "https://leonardo.ai" },
+            { name: "Pika", category: "reality", desc: "Idea-to-video platform that brings sketches and text to life.", link: "https://pika.art" },
+
+            /* --- MIND (Yellow) --- */
+            { name: "Perplexity", category: "mind", desc: "A real-time answer engine that cites sources for every claim.", link: "https://www.perplexity.ai" },
+            { name: "WolframAlpha", category: "mind", desc: "Computational intelligence for math, science, and engineering.", link: "https://www.wolframalpha.com" },
+            { name: "GitHub Copilot", category: "mind", desc: "AI coding partner that suggests code and entire functions in your IDE.", link: "https://github.com/features/copilot" },
+            { name: "Consensus", category: "mind", desc: "Search engine that uses AI to find answers in scientific research papers.", link: "https://consensus.app" },
+            { name: "Elicit", category: "mind", desc: "Analyze research papers at superhuman speed and extract key data.", link: "https://elicit.com" },
+
+            /* --- TIME (Green) --- */
+            { name: "Zapier", category: "time", desc: "Automates workflows between apps with natural language instructions.", link: "https://zapier.com" },
+            { name: "Reclaim.ai", category: "time", desc: "Smart calendar AI that optimizes your schedule automatically.", link: "https://reclaim.ai" },
+            { name: "Otter.ai", category: "time", desc: "AI meeting assistant that records audio, writes notes, and summarizes.", link: "https://otter.ai" },
+            { name: "Make", category: "time", desc: "Visual platform to design, build, and automate tasks (formerly Integromat).", link: "https://www.make.com" },
+            { name: "Motion", category: "time", desc: "Uses AI to plan your day, combining calendar and to-do lists.", link: "https://www.usemotion.com" },
+
+            /* --- SPACE (Blue) --- */
+            { name: "Hugging Face", category: "space", desc: "The massive hub where the world shares AI models, datasets, and demos.", link: "https://huggingface.co" },
+            { name: "Pinecone", category: "space", desc: "Vector database for building high-performance AI applications.", link: "https://www.pinecone.io" },
+            { name: "Notion AI", category: "space", desc: "Connected workspace that organizes notes and data with AI assistance.", link: "https://www.notion.so" },
+            { name: "Weaviate", category: "space", desc: "Open-source vector database for storing data for LLM apps.", link: "https://weaviate.io" },
+
+            /* --- SOUL (Purple) --- */
+            { name: "Character.ai", category: "soul", desc: "Chat with AI personalities or create your own unique agents.", link: "https://character.ai" },
+            { name: "Pi (Inflection)", category: "soul", desc: "An emotionally intelligent AI designed for supportive conversation.", link: "https://pi.ai" },
+            { name: "ElevenLabs", category: "soul", desc: "The most realistic AI voice generator and voice cloning software.", link: "https://elevenlabs.io" },
+            { name: "Hume AI", category: "soul", desc: "Empathic Voice Interface that understands vocal tones and emotions.", link: "https://hume.ai" },
+            { name: "Replika", category: "soul", desc: "The AI companion who cares, always there to listen and talk.", link: "https://replika.com" }
+        ];
+
+        // 2. Configurations
+        const colorMap = {
+            power: 'var(--col-power)',
+            space: 'var(--col-space)',
+            reality: 'var(--col-reality)',
+            mind: 'var(--col-mind)',
+            time: 'var(--col-time)',
+            soul: 'var(--col-soul)'
+        };
+
+        const emojiMap = {
+            power: '💪',
+            space: '🌌',
+            reality: '🔮',
+            mind: '🧠',
+            time: '⏳',
+            soul: '✨'
+        };
+
+        const grid = document.getElementById('tools-grid');
+
+        // 3. Render Function
+        function renderTools(filter = 'all') {
+            grid.innerHTML = ''; // Clear existing content
+
+            const toolsToDisplay = filter === 'all' 
+                ? aiTools 
+                : aiTools.filter(tool => tool.category === filter);
+
+            if(toolsToDisplay.length === 0) {
+                grid.innerHTML = '<p style="color:#777; grid-column: 1/-1; text-align:center;">No tools found in this category yet. Use the button to add one!</p>';
+                return;
+            }
+
+            toolsToDisplay.forEach(tool => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                // Border Color matches the stone
+                card.style.borderTopColor = colorMap[tool.category];
+
+                card.innerHTML = `
+                    <div>
+                        <span class="badge" style="background:${colorMap[tool.category]}">
+                            ${emojiMap[tool.category]} ${tool.category.toUpperCase()}
+                        </span>
+                        <h3>${tool.name}</h3>
+                        <p>${tool.desc}</p>
+                    </div>
+                    <a href="${tool.link}" target="_blank" class="visit-btn">Visit Tool ↗</a>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // 4. Search Functionality
+        document.getElementById('search-input').addEventListener('keyup', (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = aiTools.filter(tool => 
+                tool.name.toLowerCase().includes(term) || 
+                tool.desc.toLowerCase().includes(term) ||
+                tool.category.toLowerCase().includes(term)
+            );
+            
+            grid.innerHTML = '';
+            if(filtered.length === 0) {
+                grid.innerHTML = '<p style="color:#777; grid-column: 1/-1; text-align:center;">No matches found.</p>';
+                return;
+            }
+
+            filtered.forEach(tool => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.style.borderTopColor = colorMap[tool.category];
+                card.innerHTML = `
+                    <div>
+                        <span class="badge" style="background:${colorMap[tool.category]}">
+                             ${emojiMap[tool.category]} ${tool.category.toUpperCase()}
+                        </span>
+                        <h3>${tool.name}</h3>
+                        <p>${tool.desc}</p>
+                    </div>
+                    <a href="${tool.link}" target="_blank" class="visit-btn">Visit Tool ↗</a>
+                `;
+                grid.appendChild(card);
+            });
+        });
+
+        // 5. Filter by Category
+        function filterByCategory(cat) {
+            renderTools(cat);
+        }
+
+        // 6. Modal & Add Logic
+        const modal = document.getElementById('add-modal');
+        
+        function openModal() { modal.style.display = 'flex'; }
+        function closeModal() { modal.style.display = 'none'; }
+
+        window.onclick = function(event) {
+            if (event.target == modal) closeModal();
+        }
+
+        document.getElementById('add-tool-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newTool = {
+                name: document.getElementById('tool-name').value,
+                category: document.getElementById('tool-category').value,
+                desc: document.getElementById('tool-desc').value,
+                link: document.getElementById('tool-link').value
+            };
+            aiTools.unshift(newTool); 
+            renderTools('all'); 
+            closeModal(); 
+            document.getElementById('add-tool-form').reset();
+            alert("Tool successfully added to the Gauntlet!");
+        });
+
+        // Initial Render
+        renderTools('all');
+    </script>
+</body>
+</html>
